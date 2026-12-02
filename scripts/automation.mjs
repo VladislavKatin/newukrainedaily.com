@@ -21,7 +21,7 @@ function readFlag(name, fallback) {
 
 async function ensureSchema() {
   const { query } = await import("../src/lib/db");
-  const files = ["supabase/audience_poll_responses.sql", "supabase/news_translations.sql"];
+  const files = ["supabase/news_translations.sql"];
 
   for (const file of files) {
     const sql = fs.readFileSync(path.join(process.cwd(), file), "utf8");

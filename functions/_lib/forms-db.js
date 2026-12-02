@@ -15,16 +15,6 @@ async function ensureSchema(db) {
         created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
         updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
       )`
-    ),
-    db.prepare(
-      `CREATE TABLE IF NOT EXISTS audience_poll_responses (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        poll_key TEXT NOT NULL,
-        answer TEXT NOT NULL,
-        source_page TEXT,
-        user_agent TEXT,
-        created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
-      )`
     )
   ]);
   schemaReady = true;
@@ -47,16 +37,5 @@ export async function saveSubscriber(env, { email, name, sourcePage }) {
      RETURNING id, email, source_page, created_at`
   )
     .bind(email, name ?? null, sourcePage ?? null)
-    .first();
-}
-
-export async function savePollVote(env, { pollKey, answer, sourcePage, userAgent }) {
-  await ensureSchema(env.DB);
-  return env.DB.prepare(
-    `INSERT INTO audience_poll_responses (poll_key, answer, source_page, user_agent)
-     VALUES (?1, ?2, ?3, ?4)
-     RETURNING id, created_at`
-  )
-    .bind(pollKey, answer, sourcePage ?? null, userAgent ?? null)
     .first();
 }

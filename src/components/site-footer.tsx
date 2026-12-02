@@ -50,7 +50,7 @@ export function SiteFooter() {
             <Link href="/news">Latest News</Link>
             <Link href="/world">World Digest</Link>
             <Link href="/blog">Analysis and Explainers</Link>
-            <Link href="/donate">Support Ukraine</Link>
+            <Link href="/donate">Support the Newsroom</Link>
             <Link href="/de" hrefLang="de" lang="de">
               Nachrichten auf Deutsch
             </Link>
