@@ -66,6 +66,8 @@ env:
   R2_PUBLIC_BASE_URL: https://cdn.newukrainedaily.com
   TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
   TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+  # Public channel for new articles (repository variable, e.g. @newukrainedaily). Empty = off.
+  TELEGRAM_CHANNEL: ${{ vars.TELEGRAM_CHANNEL }}
   GOOGLE_ANALYTICS_ID: ${{ secrets.GOOGLE_ANALYTICS_ID }}
   GOOGLE_SITE_VERIFICATION: ${{ secrets.GOOGLE_SITE_VERIFICATION }}
   CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -197,6 +199,11 @@ jobs:
             sleep 60
           done
           exit 1
+
+      - name: Post new articles to the Telegram channel
+        if: steps.plan.outputs.automation == 'true' && !failure()
+        continue-on-error: true
+        run: npm run auto -- post-telegram --limit=3
 
       - name: Remember deployed content
         if: steps.build.outcome == 'success' && steps.fingerprint.outputs.fingerprint != ''

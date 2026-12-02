@@ -5,7 +5,7 @@
 //
 // Tasks: generate, images, publish, world-digest, seo-refresh, ensure-schema,
 //        fingerprint, repair-images [--limit=300], fix-years --slug=<slug> --year=<YYYY> [--to=<YYYY>],
-//        translate [--lang=de] [--count=1] [--daily=5]
+//        translate [--lang=de] [--count=1] [--daily=5], post-telegram [--limit=3]
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
@@ -208,6 +208,84 @@ async function fixYears() {
   return { slug, replacements, title: fixed.title };
 }
 
+// Posts freshly published articles to the site's Telegram channel (bot must be a
+// channel admin). Runs after the deploy, so every link already works. Channel comes
+// from the TELEGRAM_CHANNEL repository variable (e.g. @newukrainedaily); without it
+// the task does nothing.
+async function postTelegram() {
+  const channel = (process.env.TELEGRAM_CHANNEL || "").trim();
+  const token = (process.env.TELEGRAM_BOT_TOKEN || "").trim();
+
+  if (!channel || !token) {
+    return { skipped: "TELEGRAM_CHANNEL or TELEGRAM_BOT_TOKEN is not set" };
+  }
+
+  const { query } = await import("../src/lib/db");
+  const baseUrl = (process.env.PUBLIC_BASE_URL || "https://www.newukrainedaily.com").replace(/\/$/, "");
+  const limit = Number(readFlag("limit", "3")) || 3;
+  const escape = (value) => String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  await query(`
+    create table if not exists channel_posts (
+      news_item_id uuid not null references news_items(id) on delete cascade,
+      channel text not null,
+      message_id bigint,
+      posted_at timestamptz not null default timezone('utc', now()),
+      primary key (news_item_id, channel)
+    )
+  `);
+
+  // Only recent articles: the first run must not flood the channel with the archive.
+  const { rows } = await query(
+    `select n.id, n.slug, n.title, n.dek, n.key_points
+       from news_items n
+      where n.status = 'published'
+        and n.published_at >= now() - interval '6 hours'
+        and not exists (select 1 from channel_posts p where p.news_item_id = n.id and p.channel = $1)
+      order by n.published_at asc
+      limit $2`,
+    [channel, limit]
+  );
+  const posted = [];
+
+  for (const row of rows) {
+    const url = `${baseUrl}/news/${row.slug}`;
+    const points = (Array.isArray(row.key_points) ? row.key_points : []).filter((item) => typeof item === "string").slice(0, 3);
+    const text = [
+      `<b>${escape(row.title)}</b>`,
+      row.dek ? escape(row.dek) : null,
+      points.length ? points.map((point) => `• ${escape(point)}`).join("\n") : null,
+      `<a href="${url}">Read the full story →</a>`
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+
+    const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        chat_id: channel,
+        text,
+        parse_mode: "HTML",
+        link_preview_options: { url, prefer_large_media: true }
+      })
+    });
+    const payload = await response.json().catch(() => ({}));
+
+    if (!response.ok || !payload.ok) {
+      throw new Error(`Telegram sendMessage failed: ${response.status} ${payload.description || ""}`);
+    }
+
+    await query(
+      `insert into channel_posts (news_item_id, channel, message_id) values ($1, $2, $3) on conflict do nothing`,
+      [row.id, channel, payload.result?.message_id ?? null]
+    );
+    posted.push(row.slug);
+  }
+
+  return { channel, posted };
+}
+
 const tasks = {
   async generate() {
     const { runGeneratePipeline } = await import("../src/lib/pipeline");
@@ -230,6 +308,7 @@ const tasks = {
   fingerprint,
   "repair-images": repairImages,
   "fix-years": fixYears,
+  "post-telegram": postTelegram,
   // Localized copies of new articles (German: 5 a day), served at /de/news/<slug>.
   async translate() {
     const { translateLatestNews } = await import("../src/lib/translate-news");
