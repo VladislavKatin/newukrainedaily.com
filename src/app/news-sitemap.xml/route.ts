@@ -39,6 +39,23 @@ export async function GET() {
       .filter((entry) => now - safeDate(entry.publishedAt).getTime() <= NEWS_WINDOW_MS)
       .slice(0, 1000);
 
+    const { listNewsTranslations } = await import("@/lib/translations");
+    const germanItems = (await listNewsTranslations("de"))
+      .filter((item) => now - safeDate(item.createdAt).getTime() <= NEWS_WINDOW_MS)
+      .map(
+        (item) => `<url>
+  <loc>${escapeXml(absoluteUrl(`/de/news/${item.slug}`))}</loc>
+  <news:news>
+    <news:publication>
+      <news:name>${escapeXml(siteConfig.name)}</news:name>
+      <news:language>de</news:language>
+    </news:publication>
+    <news:publication_date>${safeDate(item.createdAt).toISOString()}</news:publication_date>
+    <news:title>${escapeXml(safeText(item.title, "Ukraine-Nachrichten"))}</news:title>
+  </news:news>
+</url>`
+      );
+
     const items = recent
       .map((entry) => {
         const url = absoluteUrl(`/news/${entry.slug}`);
@@ -54,6 +71,7 @@ export async function GET() {
   </news:news>
 </url>`;
       })
+      .concat(germanItems)
       .join("\n");
 
     return new Response(buildXml(items), {

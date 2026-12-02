@@ -49,6 +49,8 @@ env:
   IMAGE_STALE_MINUTES: "60"
   IMAGE_REQUEST_SPACING_MS: "2500"
   PUBLISH_BATCH_LIMIT: "5"
+  # German versions of new articles (/de/news/...): at most this many per Kyiv day.
+  TRANSLATE_DAILY_LIMIT: "5"
   PG_POOL_MAX: "2"
   DATABASE_URL: ${{ secrets.DATABASE_URL }}
   CRON_SECRET: ${{ secrets.CRON_SECRET }}
@@ -127,6 +129,12 @@ jobs:
         run: |
           npm run auto -- images
           npm run auto -- publish
+
+      - name: Translate a new article to German (5 a day)
+        id: translate
+        if: steps.plan.outputs.automation == 'true'
+        continue-on-error: true
+        run: npm run auto -- translate --lang=de --count=1
 
       - name: World digest (once per Kyiv day)
         if: steps.plan.outputs.automation == 'true' && steps.plan.outputs.hour >= 3
