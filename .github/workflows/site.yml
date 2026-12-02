@@ -38,7 +38,7 @@ env:
   PAGES_PROJECT: newukrainedaily
   PUBLIC_BASE_URL: https://www.newukrainedaily.com
   AI_PROVIDER: openai
-  DAILY_PUBLISH_LIMIT: "10"
+  DAILY_PUBLISH_LIMIT: "6"
   AUTOPOST_DRY_RUN: "false"
   FETCH_SOURCES_LIMIT: "20"
   FETCH_ITEMS_PER_SOURCE_LIMIT: "15"
@@ -90,10 +90,10 @@ jobs:
         run: |
           hour=$((10#$(date -u +%H)))
           generate=false
-          # 10 articles a day: every even UTC hour from 00 to 18 (same schedule as on Vercel).
+          # 6 articles a day (fewer, stronger stories): every third UTC hour from 03 to 18.
           hourly=false
           if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.scheduled }}" = "true" ]; then hourly=true; fi
-          if [ "$hourly" = "true" ] && [ $((hour % 2)) -eq 0 ] && [ "$hour" -le 18 ]; then generate=true; fi
+          if [ "$hourly" = "true" ] && [ $((hour % 3)) -eq 0 ] && [ "$hour" -ge 3 ] && [ "$hour" -le 18 ]; then generate=true; fi
           if [ "${{ inputs.generate }}" = "true" ]; then generate=true; fi
           automation=true
           if [ "${{ github.event_name }}" = "push" ]; then automation=false; fi

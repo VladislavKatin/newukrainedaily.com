@@ -95,7 +95,9 @@ export default async function GermanNewsArticlePage({ params }: Props) {
   const path = `/de/news/${translation.slug}`;
   const englishPath = `/news/${entry.slug}`;
   const imageUrl = heroImage(entry);
-  const imageCaption = entry.previewImageUrl ? entry.previewImageCaption : undefined;
+  const imageCaption = entry.previewImageUrl
+    ? entry.previewImageCaption
+    : "Illustration zu diesem Bericht, von der Redaktion mit KI erstellt.";
   const sourceName = (entry.sourceAttribution || entry.author || "").replace(/^Source:\s*/i, "").trim();
   const localizedEntry: ContentEntry = {
     ...entry,

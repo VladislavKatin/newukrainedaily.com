@@ -204,6 +204,11 @@ export function buildSiteJsonLd() {
         height: 512
       },
       description: siteConfig.description,
+      founder: {
+        "@type": "Person",
+        "@id": absoluteUrl("/newsroom#editor"),
+        name: "Vladyslav Kot"
+      },
       publishingPrinciples: absoluteUrl("/editorial-policy"),
       correctionsPolicy: absoluteUrl("/corrections"),
       masthead: absoluteUrl("/newsroom")
