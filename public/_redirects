@@ -2,3 +2,5 @@
 /favicon.ico /icon.svg 301
 /news/ukraine-accuses-russia-of-redirecting-drones-toward-baltic-states /news/ukraine-warns-of-russian-drone-diversions-to-baltic-states 301
 /news/null /news 301
+/page /news 301
+/page/ /news 301
