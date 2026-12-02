@@ -165,13 +165,30 @@ jobs:
 
       - name: Deploy to Cloudflare Pages
         if: steps.build.outcome == 'success'
-        run: npx --yes wrangler@4 pages deploy out --project-name="$PAGES_PROJECT" --branch=main --commit-dirty=true
+        # Cloudflare's API sometimes answers 503 for a minute; retry before giving up.
+        run: |
+          for attempt in 1 2 3; do
+            if npx --yes wrangler@4 pages deploy out --project-name="$PAGES_PROJECT" --branch=main --commit-dirty=true; then
+              exit 0
+            fi
+            echo "Deploy attempt $attempt failed, retrying in $((attempt * 30))s"
+            sleep $((attempt * 30))
+          done
+          exit 1
 
       - name: Health check
         if: steps.build.outcome == 'success'
+        # A fresh deploy can take a minute to reach every Cloudflare location; retry before alerting.
         run: |
           sleep 20
-          npm run check:production-health
+          for attempt in 1 2 3; do
+            if npm run check:production-health; then
+              exit 0
+            fi
+            echo "Health check attempt $attempt failed, retrying in 60s"
+            sleep 60
+          done
+          exit 1
 
       - name: Remember deployed content
         if: steps.build.outcome == 'success' && steps.fingerprint.outputs.fingerprint != ''
