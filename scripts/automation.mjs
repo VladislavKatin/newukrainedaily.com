@@ -4,7 +4,8 @@
 //   node --conditions=react-server --import tsx scripts/automation.mjs <task> [--count=1] [--date=YYYY-MM-DD]
 //
 // Tasks: generate, images, publish, world-digest, seo-refresh, ensure-schema,
-//        fingerprint, repair-images [--limit=300], fix-years --slug=<slug> --year=<YYYY> [--to=<YYYY>]
+//        fingerprint, repair-images [--limit=300], fix-years --slug=<slug> --year=<YYYY> [--to=<YYYY>],
+//        translate [--lang=de] [--count=1] [--daily=5]
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
@@ -20,7 +21,7 @@ function readFlag(name, fallback) {
 
 async function ensureSchema() {
   const { query } = await import("../src/lib/db");
-  const files = ["supabase/audience_poll_responses.sql"];
+  const files = ["supabase/audience_poll_responses.sql", "supabase/news_translations.sql"];
 
   for (const file of files) {
     const sql = fs.readFileSync(path.join(process.cwd(), file), "utf8");
@@ -57,7 +58,8 @@ async function fingerprint() {
     ["news", "select count(*)::text as c, coalesce(max(updated_at)::text, '') as u from news_items where status = 'published'"],
     ["blog", "select count(*)::text as c, coalesce(max(updated_at)::text, '') as u from blog_posts where status = 'published'"],
     ["topics", "select count(*)::text as c, '' as u from topics"],
-    ["world", "select count(*)::text as c, coalesce(max(updated_at)::text, '') as u from world_digest_items"]
+    ["world", "select count(*)::text as c, coalesce(max(updated_at)::text, '') as u from world_digest_items"],
+    ["translations", "select count(*)::text as c, coalesce(max(updated_at)::text, '') as u from news_translations"]
   ];
   const parts = [];
 
@@ -227,7 +229,16 @@ const tasks = {
   "ensure-schema": ensureSchema,
   fingerprint,
   "repair-images": repairImages,
-  "fix-years": fixYears
+  "fix-years": fixYears,
+  // Localized copies of new articles (German: 5 a day), served at /de/news/<slug>.
+  async translate() {
+    const { translateLatestNews } = await import("../src/lib/translate-news");
+    return translateLatestNews({
+      lang: readFlag("lang", "de"),
+      dailyLimit: Number(readFlag("daily", process.env.TRANSLATE_DAILY_LIMIT || "5")) || 5,
+      perRun: Number(readFlag("count", "1")) || 1
+    });
+  }
 };
 
 async function main() {
