@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PageShell } from "@/components/page-shell";
 import { buildMetadata } from "@/lib/seo";
+import { absoluteUrl, siteConfig } from "@/lib/site";
 
 export const metadata = buildMetadata({
   title: "Newsroom",
@@ -38,9 +39,21 @@ const workflow = [
   "Repair of older articles when formatting, clarity, or metadata falls below standard"
 ];
 
+const editorJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "@id": absoluteUrl("/newsroom#editor"),
+  name: "Vladyslav Kot",
+  jobTitle: "Founder and Editor",
+  homeLocation: { "@type": "Place", name: "Zaporizhzhia, Ukraine" },
+  worksFor: { "@type": "NewsMediaOrganization", name: siteConfig.name, url: absoluteUrl("/") },
+  url: absoluteUrl("/newsroom#editor")
+};
+
 export default function NewsroomPage() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(editorJsonLd) }} />
       <PageShell
         eyebrow="Newsroom"
         title="Newsroom and Editorial Desk"
@@ -94,6 +107,36 @@ export default function NewsroomPage() {
               </Link>
             </div>
           </aside>
+        </section>
+
+        <section id="editor" className="panel mt-6 scroll-mt-24 p-5 sm:p-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">Editor</p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Vladyslav Kot, founder and editor</h2>
+          <div className="reading-copy mt-5 max-w-3xl space-y-4">
+            <p>
+              Vladyslav Kot is the founder and editor of New Ukraine Daily. He lives and works in <strong>Zaporizhzhia</strong>,
+              a frontline city in southern Ukraine.
+            </p>
+            <p>
+              He chooses the stories the site covers, runs its AI-assisted editing workflow and handles corrections and reader
+              questions. Articles are drafted with the help of AI from attributed news sources and published under the
+              newsroom&apos;s editorial policy.
+            </p>
+          </div>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link
+              href="/contact"
+              className="inline-flex items-center justify-center rounded-full border border-line bg-white px-5 py-3 text-sm font-semibold text-ink transition hover:bg-mist"
+            >
+              Contact the editor
+            </Link>
+            <Link
+              href="/editorial-policy"
+              className="inline-flex items-center justify-center rounded-full border border-line bg-white px-5 py-3 text-sm font-semibold text-ink transition hover:bg-mist"
+            >
+              Editorial policy
+            </Link>
+          </div>
         </section>
 
         <section className="mt-6 grid gap-4 lg:grid-cols-2 xl:grid-cols-4">
