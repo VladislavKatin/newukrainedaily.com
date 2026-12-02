@@ -17,6 +17,7 @@ import { SUPPORTED_TOPICS, topicSlugFromLabel } from "@/lib/topic-taxonomy";
 import { absoluteUrl } from "@/lib/site";
 import { getStoryFormatConfig } from "@/lib/story-format";
 import { getNewsRedirectSlug } from "@/lib/news-redirects";
+import { getTranslationSlugForNews } from "@/lib/translations";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -37,7 +38,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {};
   }
 
-  return buildArticleMetadata(entry);
+  const metadata = buildArticleMetadata(entry);
+  const germanSlug = await getTranslationSlugForNews(entry.slug, "de");
+
+  if (germanSlug) {
+    metadata.alternates = {
+      ...metadata.alternates,
+      languages: {
+        en: `/news/${entry.slug}`,
+        de: `/de/news/${germanSlug}`,
+        "x-default": `/news/${entry.slug}`
+      }
+    };
+  }
+
+  return metadata;
 }
 
 export default async function NewsArticlePage({ params }: Props) {
@@ -55,6 +70,7 @@ export default async function NewsArticlePage({ params }: Props) {
   }
 
   const related = await getRelatedEntries("news", entry.slug, 3);
+  const germanSlug = await getTranslationSlugForNews(entry.slug, "de");
   // New articles have no source photo: their AI illustration becomes the main image.
   const heroImageUrl = entry.previewImageUrl || entry.generatedImageUrl;
   const heroImageAlt = entry.previewImageUrl ? entry.previewImageAlt : entry.generatedImageAlt;
@@ -86,6 +102,13 @@ export default async function NewsArticlePage({ params }: Props) {
             <time dateTime={entry.publishedAt}>{new Date(entry.publishedAt).toLocaleDateString("en-US")}</time>
             {entry.updatedAt ? <span>Updated {new Date(entry.updatedAt).toLocaleDateString("en-US")}</span> : null}
           </div>
+          {germanSlug ? (
+            <p className="mt-3 text-sm">
+              <Link href={`/de/news/${germanSlug}`} hrefLang="de" lang="de" className="font-semibold text-brand hover:underline">
+                Auf Deutsch lesen →
+              </Link>
+            </p>
+          ) : null}
           <ArticleShareBar title={entry.title} url={shareUrl} />
           {visibleTopicTags.length ? (
             <div className="mt-4 flex flex-wrap gap-2">
