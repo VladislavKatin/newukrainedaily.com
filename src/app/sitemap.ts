@@ -53,10 +53,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   try {
-    const [{ listBlog, listIndexableTopics, listNews }, { topicSlugFromLabel }, { listWorldDigestDatesForSitemap }] = await Promise.all([
+    const [
+      { listBlog, listIndexableTopics, listNews },
+      { topicSlugFromLabel },
+      { listWorldDigestDatesForSitemap },
+      { listNewsTranslations }
+    ] = await Promise.all([
       import("@/lib/postgres-repository"),
       import("@/lib/topic-taxonomy"),
-      import("@/lib/world-repository")
+      import("@/lib/world-repository"),
+      import("@/lib/translations")
     ]);
 
     const [newsEntries, blogEntries, topics, worldDates] = await Promise.all([
@@ -65,6 +71,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       listIndexableTopics(5000),
       listWorldDigestDatesForSitemap(365)
     ]);
+    const germanNews = await listNewsTranslations("de");
+    const germanSlugByNews = new Map(germanNews.map((item) => [item.newsSlug, item.slug]));
 
     let latestContentDate: Date | undefined;
 
@@ -77,12 +85,48 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
     const staticEntries = buildStaticEntries(latestContentDate);
 
-    const newsSitemapEntries = newsEntries.map((entry) => ({
-      url: absoluteUrl(`/news/${entry.slug}`),
-      lastModified: safeDate(entry.updatedAt || entry.publishedAt || entry.createdAt),
-      changeFrequency: "weekly" as ChangeFrequency,
-      priority: 0.8
-    }));
+    const newsSitemapEntries = newsEntries.map((entry) => {
+      const germanSlug = germanSlugByNews.get(entry.slug);
+      return {
+        url: absoluteUrl(`/news/${entry.slug}`),
+        lastModified: safeDate(entry.updatedAt || entry.publishedAt || entry.createdAt),
+        changeFrequency: "weekly" as ChangeFrequency,
+        priority: 0.8,
+        ...(germanSlug
+          ? {
+              alternates: {
+                languages: {
+                  en: absoluteUrl(`/news/${entry.slug}`),
+                  de: absoluteUrl(`/de/news/${germanSlug}`)
+                }
+              }
+            }
+          : {})
+      };
+    });
+
+    // German versions of articles (/de/news/...) and the German front page.
+    const germanEntries = [
+      {
+        url: absoluteUrl("/de"),
+        ...(germanNews[0] ? { lastModified: safeDate(germanNews[0].createdAt) } : {}),
+        changeFrequency: "daily" as ChangeFrequency,
+        priority: 0.8,
+        alternates: { languages: { en: absoluteUrl("/"), de: absoluteUrl("/de") } }
+      },
+      ...germanNews.map((item) => ({
+        url: absoluteUrl(`/de/news/${item.slug}`),
+        lastModified: safeDate(item.updatedAt),
+        changeFrequency: "weekly" as ChangeFrequency,
+        priority: 0.7,
+        alternates: {
+          languages: {
+            en: absoluteUrl(`/news/${item.newsSlug}`),
+            de: absoluteUrl(`/de/news/${item.slug}`)
+          }
+        }
+      }))
+    ];
 
     const blogSitemapEntries = blogEntries.map((entry) => ({
       url: absoluteUrl(`/blog/${entry.slug}`),
@@ -116,7 +160,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.72
     }));
 
-    return [...staticEntries, ...newsSitemapEntries, ...blogSitemapEntries, ...topicEntries, ...worldEntries];
+    return [
+      ...staticEntries,
+      ...newsSitemapEntries,
+      ...blogSitemapEntries,
+      ...topicEntries,
+      ...worldEntries,
+      ...germanEntries
+    ];
   } catch (error) {
     console.error("[sitemap] failed to build dynamic sitemap", error);
     // Never publish a sitemap without the 2,500+ articles: fail the build instead.
