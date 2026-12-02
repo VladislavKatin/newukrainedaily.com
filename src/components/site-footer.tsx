@@ -70,7 +70,7 @@ export function SiteFooter() {
           <div className="mt-3 flex flex-col gap-2 text-sm text-slate-600">
             <Link href="/contact">Contact the newsroom</Link>
             <span>vladkatintam@gmail.com</span>
-            <Link href="/feed.xml">News feed</Link>
+            <a href="/feed.xml">News feed</a>
             <CookiePreferencesButton />
           </div>
         </div>
