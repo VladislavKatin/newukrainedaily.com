@@ -91,12 +91,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8
     }));
 
-    const topicEntries = topics.map((topic) => ({
-      url: absoluteUrl(`/topic/${topicSlugFromLabel(topic.tag)}`),
-      lastModified: safeDate(topic.updatedAt),
-      changeFrequency: "daily" as ChangeFrequency,
-      priority: 0.75
-    }));
+    // Tags like "Energy" and "energy" share one page: list each topic URL once.
+    const seenTopicSlugs = new Set<string>();
+    const topicEntries = topics.flatMap((topic) => {
+      const slug = topicSlugFromLabel(topic.tag);
+      if (seenTopicSlugs.has(slug)) {
+        return [];
+      }
+      seenTopicSlugs.add(slug);
+      return [
+        {
+          url: absoluteUrl(`/topic/${slug}`),
+          lastModified: safeDate(topic.updatedAt),
+          changeFrequency: "daily" as ChangeFrequency,
+          priority: 0.75
+        }
+      ];
+    });
 
     const worldEntries = worldDates.map((date) => ({
       url: absoluteUrl(`/world/${date}`),
