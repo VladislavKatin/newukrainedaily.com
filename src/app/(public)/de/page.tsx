@@ -71,6 +71,13 @@ export default async function GermanHomePage() {
             English edition
           </Link>
         </p>
+        <p className="mt-4 rounded-2xl border border-[#FFD500]/60 bg-[#fffbe6] p-4 text-sm leading-6 text-slate-700">
+          <strong className="text-ink">Hilfe für Saporischschja:</strong> So unterstützen Sie vertriebene Familien, Kinder
+          und Menschen mit Behinderung in unserer Stadt.{" "}
+          <Link href="/de/hilfe-saporischschja" className="font-semibold text-brand hover:underline">
+            Zu den Ratgebern →
+          </Link>
+        </p>
         {translations.length === 0 ? (
           <p className="mt-10 text-slate-600">Die ersten deutschen Artikel erscheinen in Kürze.</p>
         ) : (
