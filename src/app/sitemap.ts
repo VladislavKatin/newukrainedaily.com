@@ -40,14 +40,16 @@ function buildHelpEntries(): MetadataRoute.Sitemap {
 // article's date). A build-time "now" on every page tells Google that all pages
 // changed every hour, so it stops trusting lastmod.
 function buildStaticEntries(latestContentDate?: Date): MetadataRoute.Sitemap {
-  return staticRoutes.map((route) => ({
+  const entries: MetadataRoute.Sitemap = staticRoutes.map((route) => ({
     url: absoluteUrl(route),
     ...(latestContentDate && ["/", "/news", "/world", "/blog"].includes(route)
       ? { lastModified: latestContentDate }
       : {}),
     changeFrequency: (route === "/" || route === "/news" ? "hourly" : route === "/world" || route === "/blog" ? "daily" : "monthly") as ChangeFrequency,
     priority: route === "/" ? 1 : route === "/news" ? 0.9 : 0.6
-  })).concat(buildHelpEntries());
+  }));
+
+  return [...entries, ...buildHelpEntries()];
 }
 
 function hasDynamicSitemapData() {
