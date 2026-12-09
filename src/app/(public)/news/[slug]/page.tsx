@@ -11,6 +11,7 @@ import { ArticleStatusBanner } from "@/components/article-status-banner";
 import { NewsletterCta } from "@/components/newsletter-cta";
 import { RelatedEntries } from "@/components/related-entries";
 import { HelpZaporizhzhiaCallout } from "@/components/help-zaporizhzhia";
+import { helpEn } from "@/lib/help-zaporizhzhia";
 import { getEntry, getEntrySlugsByType, getRelatedEntries } from "@/lib/content";
 import { shouldBypassImageOptimization } from "@/lib/image";
 import { buildArticleMetadata } from "@/lib/seo";
@@ -181,7 +182,7 @@ export default async function NewsArticlePage({ params }: Props) {
               </p>
             </div>
           ) : null}
-          {mentionsZaporizhzhia ? <HelpZaporizhzhiaCallout /> : null}
+          {mentionsZaporizhzhia ? <HelpZaporizhzhiaCallout copy={helpEn} /> : null}
           <div className="mt-8">
             <NewsletterCta
               compact

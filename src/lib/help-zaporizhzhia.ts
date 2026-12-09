@@ -70,6 +70,46 @@ const src = {
   euDonate: {
     label: "European Commission: how you can donate to help people in Ukraine",
     url: "https://commission.europa.eu/topics/eu-solidarity-ukraine/donate_en"
+  },
+  unNewsEvac: {
+    label: "UN News: fleeing the frontline in Ukraine (November 2025)",
+    url: "https://news.un.org/en/story/2025/11/1166410"
+  },
+  euronewsEvac: {
+    label: "Euronews: Ukraine orders evacuation of children and parents from Zaporizhzhia and Dnipropetrovsk regions (January 2026)",
+    url: "https://www.euronews.com/2026/01/02/ukraine-orders-evacuation-of-3000-children-and-parents-from-two-regions-as-russian-forces-"
+  },
+  euromaidanEvac: {
+    label: "Euromaidan Press: forced evacuation of children from frontline areas, Huliaipole (January 2026)",
+    url: "https://euromaidanpress.com/2026/01/02/ukraine-orders-forced-evacuation-of-children-from-frontline-areas/"
+  },
+  mezhaEvac: {
+    label: "Mezha: evacuation of frontline residents in Zaporizhzhia region and hotlines",
+    url: "https://mezha.net/eng/?p=641993"
+  },
+  helpage: {
+    label: "HelpAge International: supporting older people in Ukraine",
+    url: "https://www.helpage.org/what-we-do/humanitarian-action/supporting-older-people-in-ukraine/"
+  },
+  helpagePension: {
+    label: "HelpAge International: millions of older Ukrainians continue to suffer after three years of war",
+    url: "https://www.helpage.org/news/millions-of-older-ukrainians-continue-to-suffer-after-three-years-of-war/"
+  },
+  unhcrOlder: {
+    label: "UNHCR Ukraine: protecting older people in times of war and displacement (April 2026)",
+    url: "https://www.unhcr.org/sites/ua/files/2026-04/Protection%20of%20Older%20People%20in%20War%20&%20Displacement.pdf"
+  },
+  wfp: {
+    label: "World Food Programme: Ukraine appeal, families near the front line",
+    url: "https://www.wfp.org/support-us/stories/ukraine-appeal"
+  },
+  cedem: {
+    label: "CEDEM: new rules for foreign volunteers in Ukraine from 1 July 2026",
+    url: "https://cedem.org.ua/en/news/new-rules-foreign-volunteers/"
+  },
+  redCrossVolunteer: {
+    label: "Ukrainian Red Cross: volunteer engagement",
+    url: "https://redcross.org.ua/en/news/2026/03/142153/"
   }
 };
 
@@ -496,14 +536,356 @@ export const helpGuides: HelpGuide[] = [
       }
     ],
     sources: [src.undp, src.unHospital, src.fedorov]
+  },
+  {
+    slug: "help-older-people-ukraine",
+    title: "How to Help Older People in Ukraine During the War",
+    metaTitle: "How to Help Elderly People in Ukraine During the War",
+    description:
+      "A quarter of Ukrainians are over 60, and many stayed behind in frontline towns. How to help older people in Zaporizhzhia with food, medicine, warmth and company.",
+    image: "/help/help-older-people.svg",
+    imageAlt: "Illustration of a volunteer bringing a bag of groceries to an older woman with a cane",
+    keywords: ["help elderly Ukraine", "older people Ukraine war donate", "adopt a grandparent Ukraine", "pensioners Ukraine help"],
+    lead:
+      "Ukraine is often called the world's oldest humanitarian crisis: about a quarter of its people are over 60. Many of them stayed in frontline towns when younger relatives left, and they are the ones most likely to be alone when the power goes out.",
+    sections: [
+      {
+        heading: "Why older people need special attention",
+        paragraphs: [
+          "UNHCR reports that people over 60 accounted for nearly half of civilian deaths in frontline areas in 2025, although they make up a quarter of the population. Most residents who remain in frontline settlements are older people.",
+          "Pensions are small. In a HelpAge survey, 68% of older Ukrainians said their pension did not cover even basic needs such as food or heating, and many skip meals or stay in cold homes to save money."
+        ]
+      },
+      {
+        heading: "What older people in Zaporizhzhia need",
+        bullets: [
+          "Food parcels and hot meals, especially for people who live alone.",
+          "Medicine for chronic conditions: heart, blood pressure, diabetes.",
+          "Warm clothes, blankets and heaters for winter.",
+          "Lamps and power banks for blackouts, and hearing aids or glasses.",
+          "Someone to visit, call and accompany them to the doctor."
+        ]
+      },
+      {
+        heading: "How you can help",
+        paragraphs: [
+          "Fund a monthly food and medicine parcel for one older person. Some donors take this on for a year, the way people elsewhere support a grandparent; see [how to sponsor a family](/help-zaporizhzhia/sponsor-ukrainian-family).",
+          "Many older people evacuated from the region's frontline villages arrive in Zaporizhzhia with very little. Write to us and we will tell you about a specific person and what they need."
+        ]
+      }
+    ],
+    sources: [src.helpage, src.unhcrOlder, src.helpagePension]
+  },
+  {
+    slug: "help-evacuees-frontline-ukraine",
+    title: "How to Help People Evacuated From Frontline Towns in Ukraine",
+    metaTitle: "How to Help Evacuees From Frontline Towns in Ukraine",
+    description:
+      "Evacuations continue from frontline villages of the Zaporizhzhia region. What evacuees need in the first weeks and how you can help them start again.",
+    image: "/help/help-evacuees.svg",
+    imageAlt: "Illustration of an evacuation bus with suitcases driving away from smoke toward safety",
+    keywords: ["help evacuees Ukraine", "evacuation frontline Ukraine donate", "Zaporizhzhia region evacuation help"],
+    lead:
+      "As the front line moves, people from villages and small towns of the Zaporizhzhia region are evacuated, often with only minutes to pack. Many of them come to Zaporizhzhia city first.",
+    sections: [
+      {
+        heading: "Evacuations from the Zaporizhzhia region",
+        paragraphs: [
+          "In late 2025 Russian forces took Huliaipole in the east of the region. In January 2026 Ukraine ordered the evacuation of more than 3,000 children with their parents from frontline settlements in the Zaporizhzhia and Dnipropetrovsk regions.",
+          "Evacuations of adults continue from frontline communities, often under drone attacks. Police and volunteer groups bring people out, and many evacuees are older people or people who cannot walk."
+        ]
+      },
+      {
+        heading: "What evacuees need in the first weeks",
+        bullets: [
+          "A place to stay: rent, a bed, bedding and kitchen basics.",
+          "Clothes and shoes, because many leave with one bag.",
+          "Medicine and a doctor, often for chronic conditions that went untreated.",
+          "Cash for the first weeks until social payments start.",
+          "Help with documents, registration as a displaced person and payments.",
+          "Psychological support after the shock of leaving home."
+        ]
+      },
+      {
+        heading: "How you can help",
+        paragraphs: [
+          "UN agencies say 46% of people passing through transit sites are older or have limited mobility, and housing is one of the biggest gaps. Money given to a local organisation can pay a first month's rent or buy a bed the same week.",
+          "Write to us and we will connect your help with a family that has just arrived in Zaporizhzhia. Read more about [helping displaced people](/help-zaporizhzhia/help-internally-displaced-people-ukraine)."
+        ]
+      }
+    ],
+    sources: [src.euronewsEvac, src.euromaidanEvac, src.unNewsEvac]
+  },
+  {
+    slug: "sponsor-ukrainian-family",
+    title: "How to Sponsor a Ukrainian Family With a Monthly Donation",
+    metaTitle: "Sponsor a Ukrainian Family: Monthly Support That Works",
+    description:
+      "A small monthly donation to one family in Zaporizhzhia can cover food, medicine or rent. How family sponsorship works and how to start.",
+    image: "/help/help-sponsor-family.svg",
+    imageAlt: "Illustration of a family next to a calendar with a heart marked every month",
+    keywords: ["sponsor a Ukrainian family", "monthly donation Ukraine", "adopt a family Ukraine", "support a family in Ukraine"],
+    lead:
+      "One-off donations help in an emergency. Regular support for one family helps them plan: pay rent, buy medicine on time and keep children in school.",
+    sections: [
+      {
+        heading: "Why monthly support matters",
+        paragraphs: [
+          "Displaced families and older people in Zaporizhzhia live on small social payments that rarely cover rent, food and medicine together. A predictable amount each month closes that gap.",
+          "Attention to the war fades and donations fall, while the needs stay. Monthly donors are what keep help going."
+        ]
+      },
+      {
+        heading: "What a sponsorship can cover",
+        bullets: [
+          "Food and hygiene products for a family each month.",
+          "Medicine for an older person or a person with a disability.",
+          "Part of the rent for a displaced family.",
+          "School supplies, clubs or tutoring for a child.",
+          "Utility bills and winter heating."
+        ]
+      },
+      {
+        heading: "How it works with us",
+        bullets: [
+          "Write to us on Telegram or by email and say how much you can give each month.",
+          "We suggest a family or a person whose needs match your amount.",
+          "You receive short updates with receipts and, where the family agrees, photos.",
+          "You can stop or change the amount at any time."
+        ]
+      },
+      {
+        heading: "Privacy and dignity",
+        paragraphs: [
+          "We share first names and needs, not addresses or full names. Many families have relatives in occupied territory, so their safety comes first."
+        ]
+      }
+    ],
+    sources: [src.helpagePension, src.hnrp]
+  },
+  {
+    slug: "volunteer-for-ukraine-from-abroad",
+    title: "How to Volunteer for Ukraine From Abroad",
+    metaTitle: "How to Volunteer for Ukraine From Abroad: Online and On Site",
+    description:
+      "You do not have to travel to the front to volunteer for Ukraine. Remote tasks that help Zaporizhzhia, and what to know before coming to Ukraine in 2026.",
+    image: "/help/help-volunteer-abroad.svg",
+    imageAlt: "Illustration of a globe and a laptop with a heart, volunteering for Ukraine from abroad",
+    keywords: ["volunteer for Ukraine from abroad", "remote volunteering Ukraine", "volunteer in Ukraine 2026", "online volunteer Ukraine"],
+    lead:
+      "Thousands of people abroad want to give their time, not only money. Much of the most useful volunteering for Ukraine can be done from home.",
+    sections: [
+      {
+        heading: "Volunteer remotely",
+        bullets: [
+          "Translation of letters, reports and appeals into English, German and other languages.",
+          "Fundraising in your town, church, school or company.",
+          "Design, video and social media for small Ukrainian organisations.",
+          "IT help: websites, forms, spreadsheets, online security.",
+          "Online lessons and conversation practice for children and adults.",
+          "Legal, medical or psychological consultations if you are a professional."
+        ]
+      },
+      {
+        heading: "Volunteering in Ukraine",
+        paragraphs: [
+          "Travelling to Ukraine is a serious decision. Frontline cities like Zaporizhzhia are attacked regularly, so work through an established organisation that has a safety plan and insurance.",
+          "New rules in force since 1 July 2026 let foreign volunteers and humanitarian workers apply for a temporary residence permit without first holding a long-term visa. For details, contact Ukraine's State Migration Service."
+        ]
+      },
+      {
+        heading: "Volunteer with us",
+        paragraphs: [
+          "We especially need help with translation, fundraising abroad and spreading the word about families in Zaporizhzhia. Write to us with what you can do and how many hours a month you have."
+        ]
+      }
+    ],
+    sources: [src.cedem, src.redCrossVolunteer]
+  },
+  {
+    slug: "help-frontline-communities-ukraine",
+    title: "How to Help People Living Near the Front Line in Ukraine",
+    metaTitle: "How to Help People in Frontline Towns and Villages of Ukraine",
+    description:
+      "About a million people live near the front line in Ukraine, where shops, clinics and power often fail. What frontline communities need and how to help.",
+    image: "/help/help-frontline-communities.svg",
+    imageAlt: "Illustration of a small frontline village with a damaged roof and an aid van delivering boxes",
+    keywords: ["help frontline communities Ukraine", "aid to frontline towns Ukraine", "help people near front line Ukraine", "frontline villages Zaporizhzhia"],
+    lead:
+      "Not everyone can or will leave. Older people, people caring for sick relatives and those with nowhere to go stay in villages and towns a few kilometres from the fighting.",
+    sections: [
+      {
+        heading: "Life near the front line",
+        paragraphs: [
+          "The World Food Programme says about one million people living near the front line in Ukraine struggle to find food each day. Shops close or run empty, and drones make the roads dangerous.",
+          "Power, water and gas are cut by attacks, and clinics and pharmacies close. The UN estimates that about 3.1 million people in need live within 50 km of the front line."
+        ]
+      },
+      {
+        heading: "What helps most",
+        bullets: [
+          "Food parcels and drinking water delivered by volunteers.",
+          "Medicine and first-aid kits.",
+          "Materials to cover broken windows and roofs.",
+          "Power banks, lamps and radios for long blackouts.",
+          "Help to evacuate for those who decide to leave."
+        ]
+      },
+      {
+        heading: "How you can help",
+        paragraphs: [
+          "Deliveries to frontline villages are risky and expensive, so they are best done by local organisations that know the roads and the people. Your donation pays for the parcels and the fuel.",
+          "If you have relatives in a frontline community of the Zaporizhzhia region who want to leave, regional authorities publish evacuation hotlines, including the Coordination Humanitarian Center at 0 800 339 291. Write to us and we will help you find the right contact."
+        ]
+      }
+    ],
+    sources: [src.wfp, src.hnrp, src.mezhaEvac]
   }
 ];
 
-export function getHelpGuide(slug: string) {
-  return helpGuides.find((guide) => guide.slug === slug) ?? null;
-}
 
 // Open Graph images must be PNG; every illustration has a PNG twin next to it.
 export function helpShareImage(image: string) {
   return image.replace(/\.svg$/, ".png");
 }
+
+export type HelpLang = "en" | "de";
+
+export type HelpFact = { value: string; label: string; source: HelpSource };
+export type HelpFaqItem = { question: string; answer: string };
+
+// Everything a language version of the section needs. Guides are listed in the
+// same order in every language, which is how a page finds its translation.
+export type HelpCopy = {
+  lang: HelpLang;
+  ogLocale: string;
+  dateLocale: string;
+  basePath: string;
+  homePath: string;
+  sectionName: string;
+  fund: { name: string; localName: string; description: string };
+  hub: {
+    metaTitle: string;
+    title: string;
+    description: string;
+    keywords: string[];
+    eyebrow: string;
+    ctaHelp: string;
+    ctaGuides: string;
+    heroAlt: string;
+    shareAlt: string;
+    factsLabel: string;
+    sourceLabel: string;
+    whoLabel: string;
+    whoParagraphs: string[];
+    whoBullets: string[];
+    whoOutro: string;
+    guidesLabel: string;
+    guidesHeading: string;
+    faqLabel: string;
+    faqHeading: string;
+    separateNote: string;
+    otherLanguage: string;
+  };
+  facts: HelpFact[];
+  faq: HelpFaqItem[];
+  guides: HelpGuide[];
+  guide: {
+    byline: string;
+    updated: string;
+    sources: string;
+    contactUs: string;
+    moreGuides: string;
+    allWays: string;
+    otherLanguage: string;
+  };
+  contact: {
+    heading: string;
+    text: string;
+    telegram: string;
+    email: string;
+    emailSubject: string;
+    telegramPrefix: string;
+    emailPrefix: string;
+    bankNote: string;
+  };
+  callout: { strong: string; text: string; button: string };
+};
+
+export const helpEn: HelpCopy = {
+  lang: "en",
+  ogLocale: "en_US",
+  dateLocale: "en-GB",
+  basePath: HELP_BASE_PATH,
+  homePath: "/",
+  sectionName: "Help Zaporizhzhia",
+  fund: helpFund,
+  hub: {
+    metaTitle: "Help Zaporizhzhia: Support Displaced Families and Children",
+    title: "Help Zaporizhzhia: Support Displaced Families, Children and People with Disabilities",
+    description:
+      "How to help people in Zaporizhzhia, Ukraine: displaced families, children and people with disabilities in a frontline city. Practical guides and a direct contact.",
+    keywords: [
+      "help Zaporizhzhia",
+      "Zaporizhzhia charity",
+      "donate Zaporizhzhia",
+      "help displaced people Ukraine",
+      "help Ukrainian children",
+      "help people with disabilities Ukraine"
+    ],
+    eyebrow: "Help Zaporizhzhia",
+    ctaHelp: "I want to help",
+    ctaGuides: "Read the guides",
+    heroAlt: "Illustration of Zaporizhzhia at dusk with the river and the dam, a heart above the city",
+    shareAlt: "Illustration of Zaporizhzhia at dusk with a heart above the city",
+    factsLabel: "Zaporizhzhia in numbers",
+    sourceLabel: "Source",
+    whoLabel: "Who we are",
+    whoParagraphs: [
+      "We are a charitable foundation in Zaporizhzhia, a city of about 700,000 people roughly 20 kilometres from the front line. Around 200,000 of its residents are people who fled occupied and frontline towns.",
+      "We help three groups that the war hits hardest:"
+    ],
+    whoBullets: [
+      "[Internally displaced families](/help-zaporizhzhia/help-internally-displaced-people-ukraine) who arrived with almost nothing;",
+      "[Children](/help-zaporizhzhia/help-children-ukraine-war) growing up with sirens, shelters and blackouts;",
+      "[People with disabilities](/help-zaporizhzhia/help-people-with-disabilities-ukraine) for whom every alert and blackout is harder."
+    ],
+    whoOutro:
+      "You can help with money, supplies, equipment or your skills, from anywhere in the world. Write to us and we will tell you what is needed this week.",
+    guidesLabel: "Guides",
+    guidesHeading: "How you can help",
+    faqLabel: "Questions",
+    faqHeading: "Frequently asked questions",
+    separateNote:
+      "New Ukraine Daily is the newsroom; the Opportunity Development Fund is a separate charitable foundation in the same city. Donations to the newsroom on the [Support page](/donate) pay for running this website and do not go to the foundation.",
+    otherLanguage: "Diese Seite auf Deutsch"
+  },
+  facts: helpFacts,
+  faq: helpFaq,
+  guides: helpGuides,
+  guide: {
+    byline: "By Vladyslav Kot, Zaporizhzhia",
+    updated: "Updated",
+    sources: "Sources",
+    contactUs: "Contact us →",
+    moreGuides: "More guides",
+    allWays: "All ways to help →",
+    otherLanguage: "Auf Deutsch lesen →"
+  },
+  contact: {
+    heading: "Want to help? Write to us",
+    text: "Tell us how you would like to help: money, supplies, equipment or your skills. We will reply with what is needed right now in Zaporizhzhia and how to send it. We answer in English, Ukrainian and Russian.",
+    telegram: "Message us on Telegram",
+    email: "Email us",
+    emailSubject: "Help for Zaporizhzhia",
+    telegramPrefix: "Telegram",
+    emailPrefix: "Email",
+    bankNote:
+      "The foundation's bank details will be published here soon. Until then, write to us and we will send official details directly."
+  },
+  callout: {
+    strong: "Want to help people in Zaporizhzhia?",
+    text: "Displaced families, children and people with disabilities here need support.",
+    button: "See how to help →"
+  }
+};

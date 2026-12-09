@@ -3,11 +3,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArticleBody } from "@/components/article-body";
+import { HelpZaporizhzhiaCallout } from "@/components/help-zaporizhzhia";
 import { getEntry } from "@/lib/content";
 import type { ContentEntry } from "@/lib/content-types";
 import { shouldBypassImageOptimization } from "@/lib/image";
 import { buildArticleJsonLd, clampDescription, toIsoDate } from "@/lib/seo";
 import { absoluteUrl, siteConfig } from "@/lib/site";
+import { helpDe } from "@/lib/help-zaporizhzhia-de";
 import { getNewsTranslation, listNewsTranslations } from "@/lib/translations";
 
 type Props = {
@@ -187,6 +189,9 @@ export default async function GermanNewsArticlePage({ params }: Props) {
               <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">Warum das wichtig ist</h2>
               <p className="mt-3 leading-7 text-slate-700">{translation.whyItMatters}</p>
             </div>
+          ) : null}
+          {/saporischschja|zaporizh/i.test([translation.title, translation.lead, ...translation.body].join(" ")) ? (
+            <HelpZaporizhzhiaCallout copy={helpDe} />
           ) : null}
           <div className="mt-8 rounded-2xl border border-line bg-mist/70 p-4 text-sm leading-6 text-slate-600">
             {sourceName ? <p className="font-semibold text-ink">Quelle: {sourceName}</p> : null}

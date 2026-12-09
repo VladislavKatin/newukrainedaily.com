@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { HELP_BASE_PATH, helpGuides } from "@/lib/help-zaporizhzhia";
+import { helpAlternates, helpLocales } from "@/lib/help-locales";
 import { absoluteUrl } from "@/lib/site";
 
 type ChangeFrequency = NonNullable<MetadataRoute.Sitemap[number]["changeFrequency"]>;
@@ -18,23 +18,38 @@ const staticRoutes = [
   "/editorial-policy",
   "/contact",
   "/newsroom",
-  "/corrections",
-  HELP_BASE_PATH,
-  ...helpGuides.map((guide) => `${HELP_BASE_PATH}/${guide.slug}`)
+  "/corrections"
 ];
+
+// The Help Zaporizhzhia section in every language, each page linked to its translation.
+function buildHelpEntries(): MetadataRoute.Sitemap {
+  return Object.values(helpLocales).flatMap((copy) =>
+    [undefined, ...copy.guides.map((guide) => guide.slug)].map((slug) => {
+      const paths = helpAlternates(copy, slug);
+      return {
+        url: absoluteUrl(slug ? `${copy.basePath}/${slug}` : copy.basePath),
+        changeFrequency: "monthly" as ChangeFrequency,
+        priority: 0.7,
+        alternates: { languages: { en: absoluteUrl(paths.en), de: absoluteUrl(paths.de) } }
+      };
+    })
+  );
+}
 
 // Only the pages that change with every new article get a lastmod (the newest
 // article's date). A build-time "now" on every page tells Google that all pages
 // changed every hour, so it stops trusting lastmod.
 function buildStaticEntries(latestContentDate?: Date): MetadataRoute.Sitemap {
-  return staticRoutes.map((route) => ({
+  const entries: MetadataRoute.Sitemap = staticRoutes.map((route) => ({
     url: absoluteUrl(route),
     ...(latestContentDate && ["/", "/news", "/world", "/blog"].includes(route)
       ? { lastModified: latestContentDate }
       : {}),
     changeFrequency: (route === "/" || route === "/news" ? "hourly" : route === "/world" || route === "/blog" ? "daily" : "monthly") as ChangeFrequency,
-    priority: route === "/" ? 1 : route === "/news" ? 0.9 : route.startsWith(HELP_BASE_PATH) ? 0.7 : 0.6
+    priority: route === "/" ? 1 : route === "/news" ? 0.9 : 0.6
   }));
+
+  return [...entries, ...buildHelpEntries()];
 }
 
 function hasDynamicSitemapData() {
