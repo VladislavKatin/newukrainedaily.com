@@ -10,6 +10,7 @@ import { ArticleShareBar } from "@/components/article-share-bar";
 import { ArticleStatusBanner } from "@/components/article-status-banner";
 import { NewsletterCta } from "@/components/newsletter-cta";
 import { RelatedEntries } from "@/components/related-entries";
+import { HelpZaporizhzhiaCallout } from "@/components/help-zaporizhzhia";
 import { getEntry, getEntrySlugsByType, getRelatedEntries } from "@/lib/content";
 import { shouldBypassImageOptimization } from "@/lib/image";
 import { buildArticleMetadata } from "@/lib/seo";
@@ -70,6 +71,7 @@ export default async function NewsArticlePage({ params }: Props) {
   }
 
   const related = await getRelatedEntries("news", entry.slug, 3);
+  const mentionsZaporizhzhia = /zaporizh/i.test([entry.title, entry.lead, ...entry.body].join(" "));
   const germanSlug = await getTranslationSlugForNews(entry.slug, "de");
   // New articles have no source photo: their AI illustration becomes the main image.
   const heroImageUrl = entry.previewImageUrl || entry.generatedImageUrl;
@@ -179,6 +181,7 @@ export default async function NewsArticlePage({ params }: Props) {
               </p>
             </div>
           ) : null}
+          {mentionsZaporizhzhia ? <HelpZaporizhzhiaCallout /> : null}
           <div className="mt-8">
             <NewsletterCta
               compact

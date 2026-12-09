@@ -6,6 +6,7 @@ const primaryNavItems = [
   { href: "/world", label: "World" },
   { href: "/blog", label: "Analysis" },
   { href: "/newsroom", label: "Newsroom" },
+  { href: "/help-zaporizhzhia", label: "Help Zaporizhzhia" },
   { href: "/contact", label: "Contact" }
 ];
 

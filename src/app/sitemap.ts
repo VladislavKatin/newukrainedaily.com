@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { HELP_BASE_PATH, helpGuides } from "@/lib/help-zaporizhzhia";
 import { absoluteUrl } from "@/lib/site";
 
 type ChangeFrequency = NonNullable<MetadataRoute.Sitemap[number]["changeFrequency"]>;
@@ -17,7 +18,9 @@ const staticRoutes = [
   "/editorial-policy",
   "/contact",
   "/newsroom",
-  "/corrections"
+  "/corrections",
+  HELP_BASE_PATH,
+  ...helpGuides.map((guide) => `${HELP_BASE_PATH}/${guide.slug}`)
 ];
 
 // Only the pages that change with every new article get a lastmod (the newest
@@ -30,7 +33,7 @@ function buildStaticEntries(latestContentDate?: Date): MetadataRoute.Sitemap {
       ? { lastModified: latestContentDate }
       : {}),
     changeFrequency: (route === "/" || route === "/news" ? "hourly" : route === "/world" || route === "/blog" ? "daily" : "monthly") as ChangeFrequency,
-    priority: route === "/" ? 1 : route === "/news" ? 0.9 : 0.6
+    priority: route === "/" ? 1 : route === "/news" ? 0.9 : route.startsWith(HELP_BASE_PATH) ? 0.7 : 0.6
   }));
 }
 
