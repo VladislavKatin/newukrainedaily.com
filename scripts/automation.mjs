@@ -5,7 +5,7 @@
 //
 // Tasks: generate, images, publish, world-digest, seo-refresh, ensure-schema,
 //        fingerprint, repair-images [--limit=300], fix-years --slug=<slug> --year=<YYYY> [--to=<YYYY>],
-//        translate [--lang=de] [--count=1] [--daily=5], post-telegram [--limit=3]
+//        translate [--lang=de] [--count=1] [--daily=5], post-telegram [--limit=3], indexnow
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
@@ -286,6 +286,79 @@ async function postTelegram() {
   return { channel, posted };
 }
 
+// IndexNow: tells Bing (which ChatGPT search and Copilot draw on), Yandex, Seznam
+// and Naver about new and updated pages right after a deploy, instead of waiting
+// for the next crawl. Each URL is sent once; the key file lives in public/.
+const INDEXNOW_KEY = "c4cf08790646e04f72620e2c5607423e";
+
+async function indexNow() {
+  const { query } = await import("../src/lib/db");
+  const { helpLocales } = await import("../src/lib/help-locales");
+  const baseUrl = (process.env.PUBLIC_BASE_URL || "https://www.newukrainedaily.com").replace(/\/$/, "");
+  const host = new URL(baseUrl).host;
+
+  await query(`
+    create table if not exists indexnow_submissions (
+      url text primary key,
+      submitted_at timestamptz not null default timezone('utc', now())
+    )
+  `);
+
+  const { rows: news } = await query(
+    `select '/news/' || slug as path from news_items
+      where status = 'published' and published_at >= now() - interval '7 days'`
+  );
+  let translations = [];
+  try {
+    ({ rows: translations } = await query(
+      `select '/' || lang || '/news/' || slug as path from news_translations where created_at >= now() - interval '7 days'`
+    ));
+  } catch {
+    translations = [];
+  }
+  const helpPaths = Object.values(helpLocales).flatMap((copy) => [
+    copy.basePath,
+    ...copy.guides.map((guide) => `${copy.basePath}/${guide.slug}`)
+  ]);
+  const candidates = [...new Set([...news, ...translations].map((row) => row.path).concat(helpPaths, ["/", "/news", "/de", "/llms.txt"]))].map(
+    (pathname) => `${baseUrl}${pathname}`
+  );
+
+  const { rows: sent } = await query(`select url from indexnow_submissions where url = any($1::text[])`, [candidates]);
+  const already = new Set(sent.map((row) => row.url));
+  // Index pages change every day; send them again at most once a day.
+  const alwaysFresh = new Set(["/", "/news", "/de", "/llms.txt"].map((pathname) => `${baseUrl}${pathname}`));
+  const { rows: freshRows } = await query(
+    `select url from indexnow_submissions where url = any($1::text[]) and submitted_at < now() - interval '1 day'`,
+    [[...alwaysFresh]]
+  );
+  const stale = new Set(freshRows.map((row) => row.url));
+  const urlList = candidates.filter((url) => !already.has(url) || stale.has(url)).slice(0, 1000);
+
+  if (urlList.length === 0) {
+    return { submitted: 0 };
+  }
+
+  const response = await fetch("https://api.indexnow.org/indexnow", {
+    method: "POST",
+    headers: { "content-type": "application/json; charset=utf-8" },
+    body: JSON.stringify({ host, key: INDEXNOW_KEY, keyLocation: `${baseUrl}/${INDEXNOW_KEY}.txt`, urlList })
+  });
+
+  // 200 = accepted, 202 = accepted while the key is being checked.
+  if (response.status !== 200 && response.status !== 202) {
+    throw new Error(`IndexNow rejected the batch: ${response.status} ${await response.text().catch(() => "")}`);
+  }
+
+  await query(
+    `insert into indexnow_submissions (url) select unnest($1::text[])
+       on conflict (url) do update set submitted_at = timezone('utc', now())`,
+    [urlList]
+  );
+
+  return { submitted: urlList.length, status: response.status };
+}
+
 const tasks = {
   async generate() {
     const { runGeneratePipeline } = await import("../src/lib/pipeline");
@@ -309,6 +382,7 @@ const tasks = {
   "repair-images": repairImages,
   "fix-years": fixYears,
   "post-telegram": postTelegram,
+  indexnow: indexNow,
   // Localized copies of new articles (German: 5 a day), served at /de/news/<slug>.
   async translate() {
     const { translateLatestNews } = await import("../src/lib/translate-news");
