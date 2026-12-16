@@ -230,6 +230,7 @@ function buildOpenAiPrompt(input: RewriteInput) {
     "Editorial rules:",
     "- Start with the central fact immediately.",
     "- Keep attribution clean and factual.",
+    "- Name a person as the speaker in the title ('Name: ...' or 'Name says ...') only if the source text shows that this person said it. A statement by an official, minister or foreign leader stays theirs even when it is published on the President's or a ministry's website.",
     "- Prefer dense factual context over generic conclusions.",
     "- Write so the article can support visual summary blocks, not just plain paragraphs.",
     "- End cleanly without moralizing or filler.",
