@@ -205,6 +205,11 @@ jobs:
         continue-on-error: true
         run: npm run auto -- post-telegram --limit=3
 
+      - name: Tell Bing and other IndexNow engines about new pages
+        if: steps.plan.outputs.automation == 'true' && !failure()
+        continue-on-error: true
+        run: npm run auto -- indexnow
+
       - name: Remember deployed content
         if: steps.build.outcome == 'success' && steps.fingerprint.outputs.fingerprint != ''
         continue-on-error: true
