@@ -61,7 +61,9 @@ export default async function NewsPage({ params }: Props) {
                   <article key={entry.slug} className="border-b border-line pb-4 last:border-b-0 last:pb-0">
                     <div className="flex items-center justify-between gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">
                       <span>{entry.storyFormat || entry.type}</span>
-                      <span>{new Date(entry.publishedAt).toLocaleDateString("en-US")}</span>
+                      <time dateTime={entry.publishedAt}>
+                        {new Date(entry.publishedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                      </time>
                     </div>
                     <h2 className="mt-2 text-base font-semibold leading-6 text-ink">
                       <Link href={`/news/${entry.slug}`} className="transition hover:text-brand">

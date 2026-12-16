@@ -28,7 +28,8 @@ export const metadata: Metadata = {
   },
   manifest: "/manifest.webmanifest",
   verification: {
-    google: getEnv().GOOGLE_SITE_VERIFICATION || undefined
+    // The stored secret ends in a literal backslash-r backslash-n; strip it and any whitespace.
+    google: getEnv().GOOGLE_SITE_VERIFICATION?.replace(/\\[rn]/g, "").trim() || undefined
   },
   openGraph: {
     title: siteConfig.name,
